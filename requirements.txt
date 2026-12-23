@@ -115,7 +115,7 @@ types-setuptools==80.9.0.20250529
 typing-inspection==0.4.1
 typing_extensions==4.14.0
 uritemplate==4.2.0
-urllib3==2.5.0
+urllib3==2.8.0
 xxhash==3.5.0
 yarl==1.20.1
 zipp==3.23.0
