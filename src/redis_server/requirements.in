@@ -6,4 +6,5 @@ gptcache
 redis-om
 transformers
 onnxruntime
+pydantic-settings
 python-dotenv

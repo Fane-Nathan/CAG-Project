@@ -1,64 +1,55 @@
-# Cache-Augmented Generation (CAG) System
+# CAG-Project
 
-This project implements a Cache-Augmented Generation (CAG) system that integrates a web crawler, a large language model, and a Redis-backed cache to provide a dynamic information retrieval and processing pipeline.
+Ask a question about a web page. The service crawls the page, asks Gemini, and keeps both the page and the answer in Redis, so asking again needs no new crawl and no new model call.
 
-## Features
+[How it works, with a page to try it from](https://cag-portfolio.vercel.app/)
 
--   **Web Crawling:** Fetches and extracts clean, LLM-friendly markdown from a given URL.
--   **Content Generation:** Uses Google's `gemini-2.0-flash` model to process the crawled content.
--   **Caching:** Stores crawled data and LLM responses in a Redis-backed cache for rapid retrieval.
--   **Chat History:** Maintains a persistent chat history in Redis to provide context for multi-turn dialogues.
+## What it does
 
-## Project Structure
+- **Page cache:** a crawled page is kept as Markdown for two hours.
+- **Answer cache:** the same question about the same page is answered from Redis for an hour. A match must be exact.
+- **Chat history:** a request can carry the last five turns of a conversation.
 
-The project is organized into two main components:
+## Set up
 
--   **`app`:** A FastAPI application that provides an API for interacting with the CAG system.
--   **`src`:** The core logic for the CAG system, including the web crawler, LLM provider, and caching and history services.
+You need Python 3.11, Redis and a [Gemini API key](https://aistudio.google.com/apikey).
 
-## Setup
-
-1.  **Clone the repository:**
-    ```bash
-    git clone https://github.com/your-username/your-repository.git
-    ```
-2.  **Install the dependencies:**
-    ```bash
-    pip install -r requirements.txt
-    ```
-3.  **Create a `.env` file:**
-    ```bash
-    cp .env.example .env
-    ```
-4.  **Update the `.env` file with your API keys and Redis URL.**
-
-## Usage
-
-1.  **Start the FastAPI server:**
-    ```bash
-    uvicorn app.main:app --reload
-    ```
-2.  **Use the CLI to interact with the system:**
-    ```bash
-    python cli.py
-    ```
-
-## Deployment
-
-This project is configured for deployment on Vercel. To deploy the application, follow these steps:
-
-1.  **Install the Vercel CLI:**
-    ```bash
-    npm install -g vercel
-    ```
-2.  **Deploy the application:**
-    ```bash
-    vercel
-    ```
-
-## Testing
-
-To run the tests, use the following command:
 ```bash
-pytest
+git clone https://github.com/Fane-Nathan/CAG-Project.git
+cd CAG-Project
+pip install -r requirements.txt
+crawl4ai-setup            # installs the browser that reads pages
+cp .env.example .env      # then put your key in it
+docker compose up -d redis
+```
+
+## Run
+
+```bash
+uvicorn app.main:app --reload   # the API, with its docs at http://localhost:8000/docs
+python cli.py                   # a menu for the same calls
+```
+
+| Call | What it does |
+| --- | --- |
+| `POST /cag` | Answers a question about a page |
+| `POST /crawl` | Returns a page as Markdown |
+| `POST /generate` | Sends a prompt to Gemini, with the answer cache |
+| `POST /history/add`, `GET /history/get/{user_id}` | Stores and reads chat turns |
+| `GET /health` | Says whether the service is up |
+
+`GEMINI_MODEL` picks another model, and `CORS_ORIGINS` lets other sites call the API from a browser.
+
+**Keep it on your own computer.** The calls under `/admin`, which clear the cache among other things, ask for no sign-in.
+
+## Folders
+
+- `app/`: the FastAPI service described here.
+- `src/`: an earlier version, with a separate Redis server in `src/redis_server/`.
+
+## Tests
+
+```bash
+pip install -r requirements-dev.txt
+pytest tests
 ```

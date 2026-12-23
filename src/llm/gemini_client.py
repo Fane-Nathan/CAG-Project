@@ -1,3 +1,5 @@
+import hashlib
+
 import google.generativeai as genai
 from google.generativeai.types import HarmCategory, HarmBlockThreshold
 from src.redis_client.redis_api_client import RedisApiClient
@@ -6,13 +8,13 @@ from src.redis_server.settings import settings
 
 class GeminiClient:
     """
-    A client for interacting with the Google Gemini API (gemini-2.0-flash model).
+    A client for interacting with the Google Gemini API (the model named by GEMINI_MODEL).
     Handles summarization, analysis, and query answering, with caching and history integration.
     """
 
     def __init__(self, redis_api_client: RedisApiClient):
         genai.configure(api_key=settings.GEMINI_API_KEY)
-        self.model = genai.GenerativeModel("gemini-2.0-flash")
+        self.model = genai.GenerativeModel(settings.GEMINI_MODEL)
         self.redis_api_client = redis_api_client
 
     async def generate_content(self, prompt: str, user_id: str | None = None) -> str:
@@ -20,7 +22,8 @@ class GeminiClient:
         Generates content using the Gemini model, leveraging cache and chat history.
         """
         # Check cache first
-        cache_key = f"gemini_cache:{hash(prompt)}"
+        # Not hash(): Python salts it, so its value changes with every restart.
+        cache_key = f"gemini_cache:{hashlib.sha256(prompt.encode()).hexdigest()}"
         cached_response = await self.redis_api_client.get_cache(cache_key)
         if cached_response:
             return cached_response
