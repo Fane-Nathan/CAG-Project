@@ -24,7 +24,7 @@ fake-http-header==0.3.5
 fake-useragent==2.2.0
 filelock==3.18.0
 frozenlist==1.7.0
-fsspec==2025.5.1
+fsspec==2026.6.0
 google-ai-generativelanguage==0.6.15
 google-api-core==2.25.1
 google-api-python-client==2.174.0
