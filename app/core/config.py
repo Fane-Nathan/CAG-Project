@@ -4,9 +4,16 @@ from pydantic import Field, model_validator
 from typing import Optional
 from dotenv import load_dotenv
 
+# Google shut gemini-2.0-flash down on June 1, 2026 and names this as its successor.
+DEFAULT_GEMINI_MODEL = "gemini-3.6-flash"
+
 class Settings(BaseSettings):
     # Core API Configuration
     google_api_key: str
+    gemini_model: str = Field(default=DEFAULT_GEMINI_MODEL)
+
+    # Pages allowed to call this API from a browser, besides ones on localhost
+    cors_origins: list[str] = Field(default=["https://cag-portfolio.vercel.app"])
     
     # Redis Configuration
     redis_url: str = Field(default="redis://localhost:6379/0")

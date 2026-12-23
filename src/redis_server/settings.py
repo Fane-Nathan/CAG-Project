@@ -22,6 +22,7 @@ class Settings(BaseSettings):
     )
 
     GEMINI_API_KEY: str = Field(..., description="Google Gemini API Key")
+    GEMINI_MODEL: str = Field("gemini-3.6-flash", description="Gemini model")
 
 
 # Load settings

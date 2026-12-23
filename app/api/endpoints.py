@@ -26,8 +26,8 @@ logger = logging.getLogger(__name__)
 def get_settings():
     return Settings()
 
-def get_llm_provider():
-    return LLMProvider()
+def get_llm_provider(settings: Settings = Depends(get_settings)):
+    return LLMProvider(settings.gemini_model)
 
 def get_history_service(settings: Settings = Depends(get_settings)):
     return HistoryService(settings)

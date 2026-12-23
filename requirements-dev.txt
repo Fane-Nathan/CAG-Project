@@ -22,7 +22,6 @@ mkdocs-material==9.7.7
 
 # Security scanning
 bandit==1.7.5
-safety==3.0.0
 
 # Performance monitoring
 memory-profiler==0.61.0

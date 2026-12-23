@@ -16,3 +16,9 @@ out/
 
 # Frontend directory
 frontend/
+
+# Cache files made while running
+dump.rdb
+faiss.index
+sqlite.db
+gptcache_data/
